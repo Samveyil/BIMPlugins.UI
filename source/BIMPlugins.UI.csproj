@@ -10,7 +10,6 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<!-- net4* first makes Nuke use MSBuild of VS, and VS 2022 can't build net10 -->
 		<TargetFrameworks>net10.0-windows;net8.0-windows;net48;net47</TargetFrameworks>
 	</PropertyGroup>
 	<Choose>
