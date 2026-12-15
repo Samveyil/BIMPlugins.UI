@@ -1,36 +1,33 @@
 # BIMPlugins.UI
 
-[![Revit 2019-2025](https://img.shields.io/badge/Revit-2019--2025-blue.svg)](https://github.com/Samveyil/BIMPlugins.UI)
-[![Visual Studio 2022](https://img.shields.io/badge/Visual%20Studio-2022-blue)](https://github.com/Samveyil/BIMPlugins.UI)
+[![Revit 2019+](https://img.shields.io/badge/Revit-2019%2B-blue.svg)](https://github.com/Samveyil/BIMPlugins.UI)
+[![Visual Studio 2026](https://img.shields.io/badge/Visual%20Studio-2026-blue)](https://github.com/Samveyil/BIMPlugins.UI)
 [![Nuke](https://img.shields.io/badge/Nuke-Build-blue)](https://nuke.build/)
 [![License MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Samveyil/BIMPlugins.UI/blob/master/LICENSE.txt)
 [![NuGet](https://img.shields.io/nuget/v/BIMPlugins.UI.svg)](https://www.nuget.org/packages/BIMPlugins.UI)
 
-Fluent extension methods to build the Revit ribbon: panels, push, pulldown, split, toggle and radio buttons,
-combo boxes, text boxes and stacked items. Images are loaded from resources, files or base64,
-switch automatically between light and dark themes, and texts can be localized for the Revit UI language.
+Extension methods to build the Revit ribbon: panels, buttons, combo boxes, text boxes and stacked items,
+with images for the light and dark themes and localized texts.
 
 ## Installation
-
-One package contains a build for each .NET runtime used by Revit. NuGet picks the right one
-by the target framework of your add-in:
-
-| Revit       | Target framework  | Built against   |
-|-------------|-------------------|-----------------|
-| 2019 – 2020 | `net47`           | Revit 2019 API  |
-| 2021 – 2024 | `net48`           | Revit 2021 API  |
-| 2025        | `net8.0-windows`  | Revit 2025 API  |
 
 ```xml
 <PackageReference Include="BIMPlugins.UI" Version="1.*" />
 ```
 
-The package does not ship `RevitAPI.dll`, `RevitAPIUI.dll`, `AdWindows.dll` or `UIFramework.dll`. Reference the Revit API
-in your project as usual, for example through `Revit_All_Main_Versions_API_x64`.
+One package for all Revit versions:
+
+| Revit       | Target framework of the add-in |
+|-------------|--------------------------------|
+| 2019 – 2020 | `net47`                        |
+| 2021 – 2024 | `net48`                        |
+| 2025+       | `net8.0-windows` or later      |
+
+The package does not include `RevitAPI.dll`, `RevitAPIUI.dll` and `AdWindows.dll`, reference them separately.
 
 ```C#
 using BIMPlugins.UI;
-using BIMPlugins.UI.Utils;
+using BIMPlugins.UI.Utils;   // RibbonThemeUtils, RibbonModifyUtils
 ```
 
 ## Panels
@@ -42,7 +39,7 @@ public class App : IExternalApplication
 
     public Result OnStartup(UIControlledApplication application)
     {
-        panel = application.CreatePanel("BIMPlugins", "Tools");   // creates the tab when it does not exist
+        panel = application.CreatePanel("BIMPlugins", "Tools");   // tab and panel
 
         panel.CreatePushButton<WallsCommand>("Walls")
             .SetLargeImage("Resources/walls-light.png")
@@ -61,17 +58,15 @@ public class App : IExternalApplication
 }
 ```
 
-`CreatePanel(panelName)` adds the panel to the Add-Ins tab. If a panel with the same name already exists,
-a new panel with a unique internal name and the same title is created. `CreateOrSelectPanel` returns the existing panel instead.
-
-Every `Set*` method returns the same item, so calls can be chained. `SetText`, `SetToolTip`, `SetLongDescription`
-and `SetContextualHelp` ignore `null`, and an image that cannot be loaded leaves the current image unchanged.
+Without a tab name the panel goes to the Add-Ins tab. `CreatePanel` always creates a new panel,
+`CreateOrSelectPanel` returns the existing one if there is a panel with this name.
 
 ## Buttons
 
 ```C#
-var button  = panel.CreatePushButton<Command>();                       // text is the command class name
+var button  = panel.CreatePushButton<Command>();                       // the text is the class name
 var guarded = panel.CreatePushButton<Command, AvailableOnDocument>("Run");
+var toggle  = panel.CreateToggleButton<ToggleCommand>("Toggle");
 
 var pulldown = panel.CreatePulldownButton("Tools",
     panel.NewPushButtonData<CommandA>("A"),
@@ -82,15 +77,15 @@ var split = panel.CreateSplitButton(
     panel.NewPushButtonData<CommandA>("A"),
     panel.NewPushButtonData<CommandB>("B"));
 
-var toggle = panel.CreateToggleButton<ToggleCommand>("Toggle");
-
 var radio = panel.CreateRadioButtonGroup(
     panel.NewToggleButtonData<ModeACommand>("Mode A"),
     panel.NewToggleButtonData<ModeBCommand>("Mode B"));
+
+panel.Remove(button);
 ```
 
-Button names are generated from the command type and made unique automatically, so the same command can be added more than once.
-A command class that also implements `IExternalCommandAvailability` is used as its own availability class.
+The same command can be added more than once. A command that implements `IExternalCommandAvailability`
+controls its own availability.
 
 ## Combo boxes and text boxes
 
@@ -109,35 +104,33 @@ var textBox = panel.CreateTextBox()
 
 ## Stacked items
 
-Create the items in the panel first, then group them:
+Create the items in the panel first, then stack them:
 
 ```C#
-panel.RowStackedItems(button1, button2, button3);      // up to 3 small items per stack
-panel.RowLargeStackedItems(button4, button5);          // up to 2 large items per stack
-panel.FlowStackedItems(button6, button7, button8);     // small image-only items in a flow panel
+panel.RowStackedItems(button1, button2, button3);      // small items, 3 per column
+panel.RowLargeStackedItems(button4, button5);          // large items, 2 per column
+panel.FlowStackedItems(button6, button7, button8);     // small items without text
 ```
 
 ## Images
 
-`SetImage` (16 px), `SetLargeImage` (32 px) and `SetToolTipImage` accept an `ImageSource` or a string:
+`SetImage` (16 px), `SetLargeImage` (32 px) and `SetToolTipImage` take an `ImageSource` or a string:
 
-- a file path, url or pack uri;
-- a resource path such as `Resources/icon.png`, resolved in the add-in assembly (build action `Resource`);
-- a base64 encoded image.
+| String | Example |
+|---|---|
+| Resource of the add-in, build action `Resource` | `Resources/walls.png` |
+| File path, URL or pack URI | `C:\Images\walls.png` |
+| Base64 | `iVBORw0KGgo...` |
 
-`SetLargeImage` on a button also sets the small image when it is not set yet. Images with several frames (`.ico`, `.tiff`)
-use the frame that matches the size and the system DPI.
+- An image that cannot be found is skipped without an error.
+- `SetLargeImage` also sets the small image. To use another one, call `SetImage` after it.
+- `.ico` and `.tiff` files can contain several sizes, the best one for the screen DPI is used.
 
-```C#
-var image = "Resources/icon.png".GetBitmapSource();
-var small = image.GetBitmapFrame(16);
-```
+### Light and dark themes
 
-## Light and dark themes
-
-When an image name contains `light` or `dark`, the image for the current Revit theme is used,
-for example `walls-light.png` in the light theme and `walls-dark.png` in the dark theme.
-Panels created with `CreatePanel` update their images when the theme changes.
+Add two images that differ only in `light` and `dark` in the name, for example `walls-light.png` and `walls-dark.png`,
+and set either of them. The button shows the one for the current theme. On panels from `CreatePanel` the image also
+changes when the user switches the theme. Tooltip images do not follow the theme.
 
 ```C#
 bool dark = RibbonThemeUtils.IsDark;
@@ -146,8 +139,7 @@ RibbonThemeUtils.ThemeChanged += (s, e) => { /* e.IsLight, e.IsDark */ };
 
 ## Localization
 
-Set texts, tooltips, help and images for each Revit UI language. The first description is the default,
-the description for the current language overrides it:
+The first description is the default, the one for the Revit language overrides it:
 
 ```C#
 panel.UpdateRibbonDescription(settings =>
@@ -162,38 +154,29 @@ panel.UpdateRibbonDescription(settings =>
 });
 
 bool french = LanguageExtension.IsFrench;
-var language = LanguageExtension.GetLanguageType();
 ```
 
-Descriptions are matched by item name: `Add<TCommand>` uses the command type name, `AddDefault` applies to every item of the panel.
+`Add<TCommand>` finds the button by the command class, `Add(name, ...)` finds any item by `RibbonItem.Name`,
+`AddDefault` applies to all items of the panel. If a command is on the panel twice, `Add<TCommand>` changes only the first button.
 
-## Ribbon tabs and the Modify tab
+## Tabs
 
 ```C#
-panel.MoveToRibbonTab();                          // moves the panel to the Modify tab
-panel.MoveToRibbonTab("Manage");                  // moves the panel to the tab with this id
+panel.MoveToRibbonTab();                          // to the Modify tab
+panel.MoveToRibbonTab("Manage");                  // to the tab with this id
 
-var modifyPanel = RibbonModifyUtils.CreateRibbonPanel("BIMPlugins", button);
+RibbonModifyUtils.CreateRibbonPanel("BIMPlugins", button);   // new panel on the Modify tab
 RibbonModifyUtils.RemoveRibbonPanel("BIMPlugins");
-
-application.FindOrCreateRibbonTab("BIMPlugins");
-var tab = panel.GetRibbonTab();
 ```
 
-## Removing items
+## Autodesk.Windows objects
 
-```C#
-panel.Remove(button);       // removes one item
-panel.Remove();             // hides the panel and removes it from its tab
-```
-
-## Low-level access
-
-Get the `Autodesk.Windows` objects behind the Revit API ribbon objects:
+For settings that the Revit API does not have:
 
 ```C#
 var awItem  = button.ToAWRibbonItem();
 var awPanel = panel.ToAWRibbonPanel();
+var awTab   = panel.GetRibbonTab();
 
 button.SetShowText(false).SetItemSize(Autodesk.Windows.RibbonItemSize.Standard);
 ```
@@ -204,8 +187,4 @@ Based on [ricaun.Revit.UI](https://github.com/ricaun-io/ricaun.Revit.UI).
 
 ## License
 
-This project is [licensed](https://github.com/Samveyil/BIMPlugins.UI/blob/master/LICENSE.txt) under the [MIT License](https://en.wikipedia.org/wiki/MIT_License).
-
----
-
-Do you like this project? Please [star this project on GitHub](https://github.com/Samveyil/BIMPlugins.UI/stargazers)!
+[MIT](https://github.com/Samveyil/BIMPlugins.UI/blob/master/LICENSE.txt)
