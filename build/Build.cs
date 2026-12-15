@@ -5,8 +5,8 @@ using Nuke.Common.ProjectModel;
 public class Build : BIMPluginsBuild
 {
     protected override int MajorVersion => 1;
-    protected override int MinorVersion => 0;
-    protected override int MaintenanceVersion => 4;
+    protected override int MinorVersion => 1;
+    protected override int MaintenanceVersion => 0;
 
 
     [Solution("BIMPlugins.UI.sln")]
