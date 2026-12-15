@@ -20,7 +20,7 @@ jobs:
           dotnet-version: 10.0.x
 
       # Tag v1.0.4 must match MajorVersion.MinorVersion.MaintenanceVersion in build/Build.cs.
-      # The package gets the same version: 1.0.4, with the net47, net48 and net8.0-windows builds inside.
+      # The package gets the same version: 1.0.4, with the net47, net48, net8.0-windows and net10.0-windows builds inside.
       - name: Check tag matches build version
         shell: pwsh
         run: |
