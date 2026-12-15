@@ -15,16 +15,6 @@ with images for the light and dark themes and localized texts.
 <PackageReference Include="BIMPlugins.UI" Version="1.*" />
 ```
 
-One package for all Revit versions:
-
-| Revit       | Target framework of the add-in |
-|-------------|--------------------------------|
-| 2019 – 2020 | `net47`                        |
-| 2021 – 2024 | `net48`                        |
-| 2025+       | `net8.0-windows` or later      |
-
-The package does not include `RevitAPI.dll`, `RevitAPIUI.dll` and `AdWindows.dll`, reference them separately.
-
 ```C#
 using BIMPlugins.UI;
 using BIMPlugins.UI.Utils;   // RibbonThemeUtils, RibbonModifyUtils
@@ -187,4 +177,4 @@ Based on [ricaun.Revit.UI](https://github.com/ricaun-io/ricaun.Revit.UI).
 
 ## License
 
-[MIT](https://github.com/Samveyil/BIMPlugins.UI/blob/master/LICENSE.txt)
+This project is [licensed](https://github.com/Samveyil/BIMPlugins.UI/blob/master/LICENSE.txt) under the [MIT License](https://en.wikipedia.org/wiki/MIT_License).
