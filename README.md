@@ -12,17 +12,14 @@ with images for the light and dark themes and localized texts.
 ## Installation
 
 ```xml
-<PackageReference Include="BIMPlugins.UI" Version="1.*" />
-```
-
-```C#
-using BIMPlugins.UI;
-using BIMPlugins.UI.Utils;   // RibbonThemeUtils, RibbonModifyUtils
+<PackageReference Include="BIMPlugins.UI" Version="*" />
 ```
 
 ## Panels
 
 ```C#
+using BIMPlugins.UI;
+
 public class App : IExternalApplication
 {
     private RibbonPanel panel;
@@ -123,6 +120,8 @@ and set either of them. The button shows the one for the current theme. On panel
 changes when the user switches the theme. Tooltip images do not follow the theme.
 
 ```C#
+using BIMPlugins.UI.Utils;
+
 bool dark = RibbonThemeUtils.IsDark;
 RibbonThemeUtils.ThemeChanged += (s, e) => { /* e.IsLight, e.IsDark */ };
 ```
@@ -152,6 +151,8 @@ bool french = LanguageExtension.IsFrench;
 ## Tabs
 
 ```C#
+using BIMPlugins.UI.Utils;   // RibbonModifyUtils
+
 panel.MoveToRibbonTab();                          // to the Modify tab
 panel.MoveToRibbonTab("Manage");                  // to the tab with this id
 
