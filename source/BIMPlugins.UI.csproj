@@ -1,4 +1,4 @@
-по<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>Library</OutputType>
 		<UseWPF>true</UseWPF>
